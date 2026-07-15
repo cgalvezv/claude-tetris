@@ -27,6 +27,11 @@
         </div>
 
         <div class="panel-section">
+          <span class="label">BEST</span>
+          <span class="value" id="best-score">—</span>
+        </div>
+
+        <div class="panel-section">
           <span class="label">NEXT</span>
           <canvas id="next-canvas" width="120" height="120"></canvas>
         </div>
@@ -51,11 +56,54 @@
       </aside>
     </div>
 
-    <div id="overlay" class="overlay hidden">
+    <div id="overlay" class="overlay" data-state="start">
       <div class="overlay-box">
-        <p id="overlay-title">GAME OVER</p>
-        <p id="overlay-score"></p>
-        <button id="restart-btn">Reiniciar</button>
+
+        <!-- START STATE -->
+        <div class="overlay-section" id="section-start">
+          <p id="overlay-title" class="overlay-title-start">TETRIS</p>
+          <div class="hs-table-wrap">
+            <table id="highscores-table-start" class="hs-table">
+              <thead>
+                <tr><th>#</th><th>Nombre</th><th>Score</th><th>Líneas</th><th>Combo</th></tr>
+              </thead>
+              <tbody id="hs-body-start"></tbody>
+            </table>
+            <p id="hs-empty-start" class="hs-empty">Sin records</p>
+          </div>
+          <button id="play-btn" class="btn-primary">Jugar</button>
+          <button id="reset-scores-btn" class="btn-secondary">Resetear records</button>
+        </div>
+
+        <!-- PAUSE STATE -->
+        <div class="overlay-section" id="section-pause">
+          <p id="overlay-title-pause" class="overlay-title-pause">PAUSA</p>
+          <button id="resume-btn" class="btn-primary">Continuar</button>
+        </div>
+
+        <!-- GAMEOVER STATE -->
+        <div class="overlay-section" id="section-gameover">
+          <p class="overlay-title-gameover">GAME OVER</p>
+          <p id="overlay-score" class="overlay-score-text"></p>
+          <div id="name-input-wrap" class="name-input-wrap">
+            <label for="player-name" class="name-label">Tu nombre</label>
+            <input type="text" id="player-name" maxlength="12" placeholder="Tu nombre" class="player-name-input" autocomplete="off" />
+          </div>
+          <div class="hs-table-wrap">
+            <table id="highscores-table-gameover" class="hs-table">
+              <thead>
+                <tr><th>#</th><th>Nombre</th><th>Score</th><th>Líneas</th><th>Combo</th></tr>
+              </thead>
+              <tbody id="hs-body-gameover"></tbody>
+            </table>
+            <p id="hs-empty-gameover" class="hs-empty">Sin records</p>
+          </div>
+          <div class="gameover-btns">
+            <button id="save-btn" class="btn-primary">Guardar y continuar</button>
+            <button id="restart-btn" class="btn-secondary">Reiniciar</button>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
