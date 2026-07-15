@@ -177,6 +177,26 @@ kbd {
   text-transform: uppercase;
 }
 
+/* ---- Skin selector ---- */
+#skin-select {
+  background: var(--kbd-bg);
+  border: 1px solid var(--kbd-border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text);
+  width: 100%;
+  transition: background 0.15s;
+  appearance: auto;
+}
+
+#skin-select:hover,
+#skin-select:focus {
+  background: var(--border);
+  outline: none;
+}
+
 /* ---- Overlay ---- */
 .overlay {
   position: absolute;
