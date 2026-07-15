@@ -4,17 +4,14 @@ const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
 
-const COLORS = [
-  null,
-  '#4dd0e1', // I - cyan
-  '#ffd54f', // O - yellow
-  '#ba68c8', // T - purple
-  '#81c784', // S - green
-  '#e57373', // Z - red
-  '#64b5f6', // J - light blue
-  '#ffb74d', // L - orange
-  '#f06292', // Tuerca - rosa
-];
+const RETRO_PALETTE = [null, '#4dd0e1', '#ffd54f', '#ba68c8', '#81c784', '#e57373', '#64b5f6', '#ffb74d', '#f06292'];
+
+const SKIN_COLORS = {
+  retro:  RETRO_PALETTE,
+  neon:   [null, '#00fff5', '#ffff00', '#ff00ff', '#00ff88', '#ff3333', '#3399ff', '#ff9900', '#ff66cc'],
+  pastel: [null, '#b3e5fc', '#fff9c4', '#e1bee7', '#c8e6c9', '#ffcdd2', '#bbdefb', '#ffe0b2', '#f8bbd0'],
+  pixel:  RETRO_PALETTE,
+};
 
 const PIECES = [
   null,
@@ -46,6 +43,7 @@ const themeIcon = document.getElementById('theme-icon');
 const themeLabel = document.getElementById('theme-label');
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let currentSkin = 'retro';
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -163,13 +161,66 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const color = (SKIN_COLORS[currentSkin] || SKIN_COLORS.retro)[colorIndex];
+  const bx = x * size + 1;
+  const by = y * size + 1;
+  const bw = size - 2;
+  const bh = size - 2;
+
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+
+  if (currentSkin === 'neon') {
+    context.shadowBlur = 15;
+    context.shadowColor = color;
+  }
+
+  if (currentSkin === 'pastel') {
+    const r = 6;
+    context.fillStyle = color;
+    context.beginPath();
+    if (context.roundRect) {
+      context.roundRect(bx, by, bw, bh, r);
+    } else {
+      // manual rounded rect fallback
+      context.moveTo(bx + r, by);
+      context.lineTo(bx + bw - r, by);
+      context.arcTo(bx + bw, by, bx + bw, by + r, r);
+      context.lineTo(bx + bw, by + bh - r);
+      context.arcTo(bx + bw, by + bh, bx + bw - r, by + bh, r);
+      context.lineTo(bx + r, by + bh);
+      context.arcTo(bx, by + bh, bx, by + bh - r, r);
+      context.lineTo(bx, by + r);
+      context.arcTo(bx, by, bx + r, by, r);
+      context.closePath();
+    }
+    context.fill();
+  } else {
+    context.fillStyle = color;
+    context.fillRect(bx, by, bw, bh);
+  }
+
+  if (currentSkin === 'neon') {
+    context.shadowBlur = 0;
+    context.shadowColor = 'transparent';
+  }
+
+  // highlight (retro, neon, pixel — not pastel)
+  if (currentSkin !== 'pastel') {
+    context.fillStyle = 'rgba(255,255,255,0.12)';
+    context.fillRect(bx, by, bw, 4);
+  }
+
+  // pixel art texture: 3x3 grid of 2×2 dark dots
+  if (currentSkin === 'pixel') {
+    context.fillStyle = 'rgba(0,0,0,0.25)';
+    const step = Math.floor(bw / 4);
+    for (let pr = 1; pr <= 3; pr++) {
+      for (let pc = 1; pc <= 3; pc++) {
+        context.fillRect(bx + pc * step - 1, by + pr * step - 1, 2, 2);
+      }
+    }
+  }
+
   context.globalAlpha = 1;
 }
 
@@ -308,6 +359,35 @@ function toggleTheme() {
 })();
 
 themeBtn.addEventListener('click', toggleTheme);
+
+function setSkin(name) {
+  currentSkin = name;
+  if (name === 'neon') {
+    canvas.style.background = '#000000';
+    nextCanvas.style.background = '#000000';
+  } else {
+    canvas.style.background = '';
+    nextCanvas.style.background = '';
+  }
+  localStorage.setItem('tetris-skin', name);
+  draw();
+  drawNext();
+}
+
+// Apply saved skin state before first render (no draw — init() handles that)
+(function initSkin() {
+  const s = localStorage.getItem('tetris-skin');
+  if (s && SKIN_COLORS[s]) {
+    currentSkin = s;
+    if (s === 'neon') {
+      canvas.style.background = '#000000';
+      nextCanvas.style.background = '#000000';
+    }
+  }
+  document.getElementById('skin-select').value = currentSkin;
+})();
+
+document.getElementById('skin-select').addEventListener('change', e => setSkin(e.target.value));
 
 document.addEventListener('keydown', e => {
   if (e.code === 'KeyP') { togglePause(); return; }
