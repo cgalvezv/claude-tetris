@@ -51,11 +51,39 @@
       </aside>
     </div>
 
-    <div id="overlay" class="overlay hidden">
+    <div id="overlay" class="overlay hidden" data-state="gameover">
       <div class="overlay-box">
-        <p id="overlay-title">GAME OVER</p>
-        <p id="overlay-score"></p>
-        <button id="restart-btn">Reiniciar</button>
+        <!-- Estado: gameover -->
+        <div class="overlay-section" id="gameover-section">
+          <p id="overlay-title">GAME OVER</p>
+          <p id="overlay-score"></p>
+          <button id="restart-btn" class="pause-btn pause-btn--primary">Reiniciar</button>
+        </div>
+
+        <!-- Estado: pausa -->
+        <div class="overlay-section" id="pause-section">
+          <p class="overlay-pause-title">PAUSA</p>
+          <div class="pause-menu">
+            <button id="resume-btn" class="pause-btn pause-btn--primary">▶ Reanudar</button>
+            <button id="restart-pause-btn" class="pause-btn">↺ Reiniciar</button>
+            <button id="controls-toggle-btn" class="pause-btn">? Ver controles</button>
+          </div>
+
+          <div id="pause-controls-list" class="pause-controls hidden">
+            <ul>
+              <li><kbd>←</kbd><kbd>→</kbd> mover</li>
+              <li><kbd>↑</kbd> rotar</li>
+              <li><kbd>↓</kbd> bajar</li>
+              <li><kbd>Space</kbd> caída</li>
+              <li><kbd>P</kbd> / <kbd>Esc</kbd> pausa</li>
+            </ul>
+          </div>
+
+          <div class="pause-level-selector">
+            <label for="start-level-select" class="pause-label">NIVEL INICIAL</label>
+            <select id="start-level-select" class="level-select"></select>
+          </div>
+        </div>
       </div>
     </div>
   </div>
